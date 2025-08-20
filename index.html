@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    <script src="script.js" defer></script>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath fill='%238256F3' d='M40 56a16 16 0 0 1 16-16h144a16 16 0 0 1 16 16v16H40z'/%3E%3Crect width='192' height='144' x='32' y='72' rx='16' ry='16' fill='%23343a40'/%3E%3Cpath fill='%23fff' d='M80 124h96a8 8 0 0 1 0 16H80a8 8 0 0 1 0-16m0 40h64a8 8 0 0 1 0 16H80a8 8 0 0 1 0-16'/%3E%3C/svg%3E">
+</head>
+<body>
+    <header class="app-header">
+        <div class="container header-inner">
+            <div class="branding">
+                <div class="logo">💸</div>
+                <div>
+                    <h1>Expense Tracker</h1>
+                    <p class="subtitle">Track, analyze, and stay on top of your spending</p>
+                </div>
+            </div>
+            <div class="totals">
+                <div class="total-card">
+                    <span class="label">Total Spent</span>
+                    <span id="totalSpent" class="value">$0.00</span>
+                </div>
+                <div class="total-card">
+                    <span class="label">This Month</span>
+                    <span id="totalThisMonth" class="value">$0.00</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container main-grid">
+        <section class="card form-card">
+            <h2>Add Expense</h2>
+            <form id="expenseForm" autocomplete="off">
+                <input type="hidden" id="expenseId" />
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="description">Description</label>
+                        <input id="description" name="description" type="text" placeholder="e.g. Coffee at Blue Bottle" required />
+                    </div>
+                    <div class="field">
+                        <label for="amount">Amount</label>
+                        <input id="amount" name="amount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="e.g. 4.50" required />
+                    </div>
+                    <div class="field">
+                        <label for="category">Category</label>
+                        <select id="category" name="category" required>
+                            <option value="" disabled selected>Select category</option>
+                            <option>Food & Drinks</option>
+                            <option>Groceries</option>
+                            <option>Transport</option>
+                            <option>Shopping</option>
+                            <option>Entertainment</option>
+                            <option>Bills & Utilities</option>
+                            <option>Health</option>
+                            <option>Travel</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="date">Date</label>
+                        <input id="date" name="date" type="date" required />
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" id="submitBtn" class="btn primary">Add Expense</button>
+                    <button type="button" id="resetBtn" class="btn ghost">Reset</button>
+                </div>
+                <p id="formError" class="form-error" role="alert" aria-live="polite"></p>
+            </form>
+        </section>
+
+        <section class="card filters-card">
+            <h2>Filters</h2>
+            <div class="filters-grid">
+                <div class="field">
+                    <label for="search">Search</label>
+                    <input id="search" type="text" placeholder="Search description" />
+                </div>
+                <div class="field">
+                    <label for="filterCategory">Category</label>
+                    <select id="filterCategory">
+                        <option value="">All</option>
+                        <option>Food & Drinks</option>
+                        <option>Groceries</option>
+                        <option>Transport</option>
+                        <option>Shopping</option>
+                        <option>Entertainment</option>
+                        <option>Bills & Utilities</option>
+                        <option>Health</option>
+                        <option>Travel</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="fromDate">From</label>
+                    <input id="fromDate" type="date" />
+                </div>
+                <div class="field">
+                    <label for="toDate">To</label>
+                    <input id="toDate" type="date" />
+                </div>
+                <div class="field">
+                    <label for="sortBy">Sort By</label>
+                    <select id="sortBy">
+                        <option value="date_desc">Date (newest)</option>
+                        <option value="date_asc">Date (oldest)</option>
+                        <option value="amount_desc">Amount (high → low)</option>
+                        <option value="amount_asc">Amount (low → high)</option>
+                        <option value="desc_asc">Description (A → Z)</option>
+                        <option value="desc_desc">Description (Z → A)</option>
+                    </select>
+                </div>
+                <div class="filters-actions">
+                    <button id="clearFiltersBtn" class="btn ghost">Clear Filters</button>
+                    <button id="exportBtn" class="btn">Export</button>
+                    <label class="btn file-btn">
+                        Import
+                        <input id="importInput" type="file" accept="application/json" hidden />
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <section class="card table-card">
+            <div class="table-header">
+                <h2>Expenses</h2>
+                <span id="visibleCount" class="muted"></span>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                            <th class="num">Amount</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="expenseTbody">
+                        <!-- rows injected by JS -->
+                    </tbody>
+                </table>
+                <div id="emptyState" class="empty-state" hidden>
+                    <div class="empty-illustration">🗂️</div>
+                    <p>No expenses yet. Add your first one above.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="card chart-card">
+            <div class="chart-header">
+                <h2>Spending by Category</h2>
+            </div>
+            <canvas id="categoryChart" height="160"></canvas>
+        </section>
+    </main>
+
+    <footer class="app-footer">
+        <div class="container">
+            <p>Built with ❤️ — Your data is stored locally on this device.</p>
+        </div>
+    </footer>
+</body>
+</html>
+
+
